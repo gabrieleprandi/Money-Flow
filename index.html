@@ -1106,8 +1106,9 @@ if(H?.ready)H.ready(start);else start(H?.data??{});
 </script>
 <button id="fab" type="button" aria-label="Nuovo movimento"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="display:block"><path d="M12 4v16M4 12h16"/></svg></button><script>
 (function(){const f=document.getElementById('fab');
-function upd(){const n=document.getElementById('new');let on=false;if(n&&n.offsetParent){const r=n.getBoundingClientRect();on=r.bottom<4||r.top>innerHeight}f.classList.toggle('on',on)}
-f.onclick=()=>{const n=document.getElementById('new');if(n)n.click()};
+const tgt=()=>document.getElementById('new')||document.getElementById('newinv');
+function upd(){const n=tgt();let on=false;if(n&&n.offsetParent){const r=n.getBoundingClientRect();on=r.bottom<4||r.top>innerHeight}f.classList.toggle('on',on)}
+f.onclick=()=>{const n=tgt();if(n)n.click()};
 addEventListener('scroll',upd,{passive:true,capture:true});addEventListener('resize',upd);addEventListener('hashchange',()=>setTimeout(upd,50));
 new MutationObserver(()=>requestAnimationFrame(upd)).observe(document.body,{childList:true,subtree:true});upd()})();
 </script></body>
