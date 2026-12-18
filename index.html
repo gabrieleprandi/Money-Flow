@@ -378,6 +378,21 @@ opacity:0;transform:scale(.6);pointer-events:none;transition:opacity .25s,transf
 #fab.on{opacity:1;transform:none;pointer-events:auto}
 #fab:active{transform:scale(.92)}
 @media(max-width:700px){#fab{right:18px;bottom:calc(max(10px,calc(env(safe-area-inset-bottom) - 12px)) + 76px);width:56px;height:56px}}
+
+details.fbox>summary{background:none;padding:0;gap:8px;display:flex;box-shadow:none}
+.fbox>summary .fpill{display:inline-flex;align-items:center;gap:6px;color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent);border-radius:999px;padding:7px 14px}
+.fbox>summary .fz{min-height:0;padding:7px 14px;font-size:14px;color:var(--out);background:color-mix(in srgb,var(--out) 14%,transparent)}
+
+@media(max-width:700px){
+.filt .fg{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;align-items:center;width:100%}
+.filt .frow{display:grid;gap:10px}
+.filt .fl{font-size:13px}
+.filt .chips{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:none}
+.filt .chips::-webkit-scrollbar{display:none}
+.filt .chips .chip{flex:none;white-space:nowrap;min-height:32px;padding:5px 9px;font-size:12.5px}
+.filt select{width:100%}
+.filt .fg>.ck{grid-column:2}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.set td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -657,11 +672,11 @@ function vMovimenti(){
  const any=UI.ft!=='all'||UI.fs!=='all'||UI.fp!=='mese'||UI.fc||UI.q;
  return `<div class="dash"><div class="card kgrp kacc"><div class="kgh kgr"><span>Saldi per conto</span><button class="btn sm" id="giro">+ Giroconto</button></div><div class="accs">${S.settings.accounts.map(a=>`<div class="acc"><div class="mute">${esc(a.name)}</div><div class="big ${bal[a.id]<0?'neg':''}">${eur(bal[a.id])}</div></div>`).join('')}</div></div>
  <div class="card"><div class="sec" style="margin-top:0"><h2>Movimenti</h2><input id="q" placeholder="Cerca" value="${esc(UI.q)}" style="max-width:220px"></div>
- ${MOB.matches?`<details class="fbox" ${UI.fopen?'open':''}><summary>Filtri${any?' · attivi':''} <span class="chev">⌄</span></summary>`:''}<div class="filt"><div class="frow"><div class="fg"><span class="fl">Tipo</span><div class="chips">${chip('ft','all','Tutti')}${chip('ft','in','Entrate')}${chip('ft','out','Uscite')}${chip('ft','tr','Giroconti')}</div></div>
- <div class="fg"><span class="fl">Categoria</span><select id="fc" aria-label="Categoria"><option value="">Tutte le categorie</option>${og('in','Entrate')}${og('out','Uscite')}</select>${any?'<button class="btn sm" id="freset">Azzera filtri</button>':''}</div></div>
- <div class="frow"><div class="fg"><span class="fl">Periodo</span><div class="chips">${chip('fp','mese',MESI[UI.m-1]+' '+UI.y)}${chip('fp','anno','Anno '+UI.y)}${chip('fp','sempre','Sempre')}${chip('fp','date','Scegli le date')}</div>
+ ${MOB.matches?`<details class="fbox" ${UI.fopen?'open':''}><summary><span class="fpill">Filtri${any?' · attivi':''} <span class="chev">⌄</span></span>${any?'<button type="button" class="btn sm fz" id="freset">Azzera filtri</button>':''}</summary>`:''}<div class="filt"><div class="frow"><div class="fg"><span class="fl">Categoria</span><select id="fc" aria-label="Categoria"><option value="">Tutte le categorie</option>${og('in','Entrate')}${og('out','Uscite')}</select>${any&&!MOB.matches?'<button class="btn sm" id="freset">Azzera filtri</button>':''}</div>
+ <div class="fg"><span class="fl">Tipo</span><div class="chips">${chip('ft','all','Tutti')}${chip('ft','in','Entrate')}${chip('ft','out','Uscite')}${chip('ft','tr','Giroconti')}</div></div></div>
+ <div class="frow"><div class="fg"><span class="fl">Periodo</span><div class="chips">${UI.fp==='anno'?chip('fp','anno',MOB.matches?''+UI.y:'Anno '+UI.y):chip('fp','mese',MESI[UI.m-1]+(MOB.matches?'':' '+UI.y))}${chip('fp','sempre','Sempre')}${chip('fp','date','Scegli le date')}</div>
  ${UI.fp==='date'?`<label class="ck" style="gap:6px">Dal<input type="date" id="fd1" value="${esc(UI.fd1||'')}"></label><label class="ck" style="gap:6px">al<input type="date" id="fd2" value="${esc(UI.fd2||'')}"></label>`:''}</div>
- <div class="fg"><span class="fl">Stato</span><div class="chips">${chip('fs','all','Tutti gli stati')}${chip('fs','paid','Pagati')}${chip('fs','prog','Programmati')}</div></div></div></div>${MOB.matches?'</details>':''}
+ <div class="fg"><span class="fl">Stato</span><div class="chips">${chip('fs','all','Tutti')}${chip('fs','paid','Pagati')}${chip('fs','prog','Programmati')}</div></div></div></div>${MOB.matches?'</details>':''}
  <div class="row" style="margin:14px 0 4px"><span class="mute">Totale dei movimenti mostrati</span><b class="mtot ${t.i-t.o<0?'neg':'pos'}">${eur(t.i-t.o)}</b></div>
  ${txRows(L)}</div></div>`}
 
@@ -1012,12 +1027,12 @@ document.addEventListener('click',async e=>{
  if(d.al){S.settings.fisc.aliquota=+d.al;return putSet()}
  if(d.crst){S.settings.fisc.contribPct=null;return putSet()}
  if(d.cr){UI.cr=+d.cr;return render()}
- if(d.dk){UI.dk=UI.dk===d.dk?'':d.dk;render();if(UI.dk)setTimeout(()=>{const p=document.querySelector('.kpan');if(p&&MOB.matches)p.scrollIntoView({behavior:'smooth',block:'nearest'})},50);return}
+ if(d.dk){UI.dk=UI.dk===d.dk?'':d.dk;render();if(UI.dk)setTimeout(()=>{const p=document.querySelector('.kpan');if(!p)return;const k=document.querySelector('.kt.on')||p,pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden';document.body.appendChild(pr);const sa=pr.offsetHeight;pr.remove();const r=p.getBoundingClientRect(),kt=k.getBoundingClientRect().top,T=sa+(MOB.matches?20:24),B=innerHeight-(MOB.matches?100:24);let dy=0;if(r.bottom>B)dy=Math.min(r.bottom-B,kt-T);else if(kt<T)dy=kt-T;if(Math.abs(dy)>2)scrollBy({top:dy,behavior:'smooth'})},60);return}
  if(b.id==='per')return perPick();
  if(b.id==='eye'){PRIV=!PRIV;try{localStorage.setItem('moneyflow.priv',PRIV?'1':'0')}catch(x){}document.documentElement.classList.toggle('priv',PRIV);return render()}
  if(d.an0!==undefined){if(UI.route==='movimenti')UI.fp=d.an0==='1'?'anno':'mese';else if(UI.route==='budget')UI.bann=d.an0==='1';else UI.annual=d.an0==='1';snap();return render()}
  if(d.f){UI[d.f]=d.v;if(d.v==='date'&&!UI.fd1){UI.fd1=pre(UI.y,UI.m)+'-01';UI.fd2=TODAY}return render()}
- if(b.id==='freset'){Object.assign(UI,{ft:'all',fs:'all',fp:'mese',fc:'',q:'',fd1:'',fd2:''});return render()}
+ if(b.id==='freset'){e.preventDefault();Object.assign(UI,{ft:'all',fs:'all',fp:'mese',fc:'',q:'',fd1:'',fd2:''});return render()}
  if(d.tx)return txSheet(S.tx.find(x=>x.id===d.tx));
  if(d.ux&&b.tagName==='TR'){UI.ux=UI.ux===d.ux?'':d.ux;return render()}
  if(d.dpay){const k=d.dpay,dp=S.settings.dpaid||(S.settings.dpaid={}),tx=S.tx.find(x=>x.dk===k);
