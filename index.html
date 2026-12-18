@@ -292,6 +292,14 @@ details.fbox[open]>.filt{animation:fin .3s cubic-bezier(.32,.72,0,1)}@keyframes 
 
 .kgr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 10px 8px!important}
 .priv .mtot{position:relative;display:inline-block;color:transparent!important}.priv .mtot::after{content:'*****';position:absolute;right:0;top:.22em;color:var(--tc);letter-spacing:.06em}
+.dlg .foot{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+.kin{background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:18px;padding:16px}
+.kin h2{font-size:17px}.kin .dl:first-child{padding-top:0}
+.kg2b{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+.kbig{min-height:40px;padding:8px 18px;font-size:15px}
+.fy .chip{min-width:96px;justify-content:center}
+@media(max-width:700px){.kg2b{grid-template-columns:1fr}.kin{padding:14px 12px}.top:has(.fy){grid-template-columns:1fr auto}.top .fy .chip{min-height:38px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.set td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -545,7 +553,10 @@ function txRows(list){
  <td class="imp ${t.type==='in'?'pos':t.type==='out'?'neg':''}"><b>${t.type==='in'?'+':t.type==='out'?'−':''}${eur(t.amount)}</b>${gn?`<div class="utn"><span class="tag">senza fattura · già netto</span></div>`:''}${biz?`<div class="utn"><span class="tag ut">netto ${eur(U.u)}</span><span class="chev">${op?'⌃':'⌄'}</span></div>`:''}</td>
  <td class="n"><div class="acts"><button class="btn sm" data-edit="${esc(t.id)}">Modifica</button><button class="btn sm danger" data-del="${esc(t.id)}">Elimina</button></div></td></tr>${op?`<tr class="uxd"><td colspan="5"></td><td colspan="2">${utBox(t,U)}</td></tr>`:''}`}).join('')}</tbody></table></div>`}
 
-function perPick(){let py=UI.y;const mv=UI.route==='movimenti';if(mv&&UI.fp!=='anno')UI.fp='mese';const ANN=mv?UI.fp==='anno':UI.annual;const yrs=[];for(let y=CY+1;y>=CY-4;y--)yrs.push(y);
+function kGrid(cls,tiles,pan){const keys=tiles.map(t=>t[0]),ix=keys.indexOf(UI.dk),n=tiles.length,per=MOB.matches?2:n;
+ const at=ix<0?-1:Math.min(n-1,Math.floor(ix/per)*per+per-1),pos=ix<0?'':`k-${MOB.matches?(ix%2?'r':'l'):'c'+(ix+1)}`;
+ return `<div class="${cls}">${tiles.map((t,i)=>t[1]+(i===at&&pan?pan.replace('<div class="kpan">',`<div class="kpan ${pos}">`):'')).join('')}</div>`}
+function perPick(){let py=UI.y;const mv=UI.route==='movimenti';if(mv&&UI.fp!=='anno')UI.fp='mese';const ANN=UI.route==='forfettario'||(mv?UI.fp==='anno':UI.annual);const yrs=[];for(let y=CY+1;y>=CY-4;y--)yrs.push(y);
  const draw=()=>{open(`<h2>Scegli ${ANN?"l'anno":'il mese'}</h2><div class="pyr">${yrs.slice().reverse().map(y=>`<button type="button" class="chip ${y===py?'on':''}" data-py="${y}">${y}</button>`).join('')}</div>
  ${ANN?'':`<div class="pmg">${MESI.map((n,i)=>`<button type="button" class="chip ${py===UI.y&&i+1===UI.m?'on':''}" data-pm="${i+1}">${n}</button>`).join('')}</div>`}
  <div class="foot"><button type="button" class="btn" data-x>Annulla</button><button type="button" class="btn" id="p-now">Oggi</button></div>`);
@@ -636,31 +647,35 @@ function vForf(){
  const inv=S.inv.slice().sort((a,b)=>(a.paid?1:0)-(b.paid?1:0)||(a.due<b.due?-1:1));
  const open=inv.filter(v=>!v.paid),openT=open.reduce((a,v)=>a+v.amount,0),late=open.filter(v=>v.due&&v.due<TODAY);
  const bm=S.tx.filter(t=>t.paid&&taxIn(t)&&t.date.startsWith(y+'')).map(t=>+t.date.slice(5,7));const m0=bm.length?Math.min(...bm):1;const mon=Math.max(1,(y===CY?CM:12)-m0+1),proj=F.inc/mon*(13-m0);
- const kp=`<div class="grid g4">${kpi('Incasso '+y,'--in',eur(F.inc),'Solo entrate di lavoro, per data di incasso')}${kpi('Imposta sostitutiva','--tax',eur(F.imposta),`Aliquota ${f.aliquota}% · coefficiente ${f.coeff}%`)}${kpi('Contributi INPS','--debt',eur(F.contrib),g+' · '+String(cRate(f)).replace('.',',')+'%'+(f.rid35&&f.gestione!=='gs'&&f.gestione!=='cassa'?' · riduzione 35%':''))}${kpi('Utile','--acc',eur(F.netto),'Incasso meno imposta e contributi')}</div>`;
- const fat=`<div class="sec"><h2>Fatture</h2><button class="btn pri sm" id="newinv">+ Nuova fattura</button></div>
- <div class="card"><div class="row"><span>Da incassare</span><b>${eur(openT)}${late.length?` <span class="tag" style="color:var(--out)">${late.length} scadute</span>`:''}</b></div>
+ const R=(l,v,c)=>`<div class="row"><span>${l}</span><b ${c?`class="${c}"`:''}>${v}</b></div>`,dk=UI.dk;
+ const incL=S.tx.filter(t=>t.paid&&taxIn(t)&&t.date.startsWith(y+'')).sort(byNew);
+ const rid=f.rid35&&f.gestione!=='gs'&&f.gestione!=='cassa';
+ let pan='';
+ if(dk==='f-inc')pan=`<div class="kpan"><div class="row kph"><b>Incassi di lavoro ${y}</b><span class="mute">${incL.length} movimenti</span></div>${txRows(incL)}</div>`;
+ else if(dk==='f-imp')pan=`<div class="kpan"><div class="row kph"><b>Come si calcola l'imposta</b></div><div class="rows">${R('Incasso nell\'anno',eur(F.inc))}${R(`× coefficiente ${f.coeff}%`,eur(F.lordo))}${R('− contributi versati (deducibili)',`−${eur(F.vI)}`)}<div class="row tot"><span>Reddito imponibile</span><b>${eur(Math.max(0,F.lordo-F.vI))}</b></div>${R(`× aliquota ${f.aliquota}%`,eur(F.imposta),'taxc')}${R('Già versata',`−${eur(F.vT)}`)}</div></div>`;
+ else if(dk==='f-inps')pan=`<div class="kpan"><div class="row kph"><b>Contributi INPS ${y}</b></div><div class="rows">${R('Gestione',g+(rid?' · riduzione 35%':''))}${R('Percentuale',String(cRate(f)).replace('.',',')+'%')}${R('Reddito su cui si calcolano',eur(F.lordo))}${(f.gestione==='art'||f.gestione==='com')?R('Di cui coperti dai fissi',`fino a ${eur(INPS.min)}`):''}<div class="row tot"><span>Contributi stimati</span><b style="color:var(--debt)">${eur(F.contrib)}</b></div>${R('Già versati',`−${eur(F.vI)}`)}</div></div>`;
+ else if(dk==='f-ut')pan=`<div class="kpan"><div class="row kph"><b>Cosa ti resta del lavoro ${y}</b></div><div class="rows">${R('Incassato',eur(F.inc))}${R('− imposta sostitutiva',`−${eur(F.imposta)}`,'taxc')}${R('− contributi INPS',`−${eur(F.contrib)}`)}<div class="row tot"><span>Utile</span><b class="pos">${eur(F.netto)}</b></div>${F.inc?R('Su 100 € incassati ti restano',eur(F.netto/F.inc*100)):''}</div></div>`;
+ const kp=`<div class="card kgrp">${kGrid('kg4',[['f-inc',dkTile('f-inc','Incasso '+y,'--in',eur(F.inc),'Solo entrate di lavoro, per data di incasso')],['f-imp',dkTile('f-imp','Imposta sostitutiva','--tax',eur(F.imposta),`Aliquota ${f.aliquota}% · coefficiente ${f.coeff}%`)],['f-inps',dkTile('f-inps','Contributi INPS','--debt',eur(F.contrib),g+' · '+String(cRate(f)).replace('.',',')+'%'+(rid?' · rid. 35%':''))],['f-ut',dkTile('f-ut','Utile','--acc',eur(F.netto),'Incasso meno imposta e contributi')]],pan)}</div>`;
+ const fat=`<div class="card kgrp"><div class="kgh kgr"><span>Fatture</span><button class="btn pri kbig" id="newinv">+ Nuova fattura</button></div>
+ <div class="kin"><div class="row"><span>Da incassare</span><b>${eur(openT)}${late.length?` <span class="tag" style="color:var(--out)">${late.length} scadute</span>`:''}</b></div>
  ${inv.length&&MOB.matches?invList(inv):inv.length?`<div class="scroll"><table class="stack"><thead><tr><th>Numero</th><th>Cliente</th><th>Emessa</th><th>Scadenza</th><th class="n">Importo</th><th>Stato</th><th class="n">Azioni</th></tr></thead><tbody>${inv.map(v=>`<tr><td>${esc(v.num)}</td><td><b>${esc(cn(cat(v.cat)))}</b></td><td>${fmtD(v.date)}</td><td class="${!v.paid&&v.due&&v.due<TODAY?'neg':''}">${fmtD(v.due)}</td><td class="n">${eur(v.amount)}</td>
- <td>${v.paid?`<span class="tag">Incassata ${fmtD(v.paid)}</span>`:`<button class="btn sm pri" data-cash="${esc(v.id)}">Incassa ora</button>`}</td><td class="n"><div class="acts"><button class="btn sm" data-einv="${esc(v.id)}">Modifica</button><button class="btn sm danger" data-dinv="${esc(v.id)}">Elimina</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nessuna fattura. Aggiungi le fatture emesse per vedere cosa devi ancora incassare.</p>'}</div>`;
- const sca=`<div class="sec"><h2>Scadenze ${y}</h2></div><div class="card">${D.first?`<p class="mute">Primo anno di attività: niente acconti. Imposta e contributi del ${y} si pagano a giugno ${y+1}.</p>`:''}
+ <td>${v.paid?`<span class="tag">Incassata ${fmtD(v.paid)}</span>`:`<button class="btn sm pri" data-cash="${esc(v.id)}">Incassa ora</button>`}</td><td class="n"><div class="acts"><button class="btn sm" data-einv="${esc(v.id)}">Modifica</button><button class="btn sm danger" data-dinv="${esc(v.id)}">Elimina</button></div></td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">Nessuna fattura. Aggiungi le fatture emesse per vedere cosa devi ancora incassare.</p>'}</div></div>`;
+ const sca=`<div class="card kgrp"><div class="kgh">Scadenze ${y}</div><div class="kin">${D.first?`<p class="mute" style="margin-top:0">Primo anno di attività: niente acconti. Imposta e contributi del ${y} si pagano a giugno ${y+1}.</p>`:''}
  ${D.L.length?D.L.map(r=>`<div class="dl ${r.paid?'done':r.d<TODAY?'past':''}"><span class="d">${fmtD(r.d)}</span><span>${esc(r.t)}</span><b class="taxc">${eur(r.a)}</b><span class="dla">${r.paid?`<span class="tag ut">Pagata ✓</span><button class="btn sm" data-dpay="${esc(r.k)}">Annulla</button>`:`<button class="btn sm" data-dpay="${esc(r.k)}">Segna pagata</button>`}</span></div>`).join(''):'<p class="mute">Nessun versamento previsto quest\'anno.</p>'}
  <div class="dl" style="border-top:2px solid var(--line)"><span class="d">30/06/${String(y+1).slice(2)}</span><span>Prossimo giugno: saldo ${y} + 1° acconto ${y+1}</span><b class="neg">${eur(D.next)}</b><span></span></div>
- <p class="note">Metodo storico: gli acconti si basano sull'anno prima. Quando paghi una scadenza tocca “Segna pagata”: creo l'uscita sul conto che scegli e l'importo non conta più in “Da accantonare”. Date nominali; se cadono nel weekend slittano al primo giorno utile.</p></div>`;
- const accS=`<div class="sec"><h2>Accantonamento e soglia</h2></div><div class="hero" style="margin-top:0"><div class="card left"><h2>Da accantonare adesso</h2><div class="big" style="color:var(--tax)">${eur(acc)}</div>
+ <p class="note">Metodo storico: gli acconti si basano sull'anno prima. Quando paghi una scadenza tocca “Segna pagata”: creo l'uscita sul conto che scegli e l'importo non conta più in “Da accantonare”. Date nominali; se cadono nel weekend slittano al primo giorno utile.</p></div></div>`;
+ const accS=`<div class="card kgrp"><div class="kgh">Accantonamento e soglia</div><div class="kg2b"><div class="kin left"><h2>Da accantonare adesso</h2><div class="big" style="color:var(--tax)">${eur(acc)}</div>
  <div class="rows"><div class="row"><span>Imposta + contributi stimati ${y}</span><b>${eur(F.imposta+F.contrib)}</b></div><div class="row"><span>Già versati nel ${y}</span><b>−${eur(F.vI+F.vT)}</b></div>${mk?`<div class="row"><span>Scadenze segnate come pagate</span><b>−${eur(mk)}</b></div>`:''}
  <div class="row"><span>Su ogni incasso metti da parte</span><b class="taxc">${F.inc?pct(F.quota):'—'}</b></div></div>
- <details style="margin-top:12px"><summary class="mute" style="cursor:pointer">Come si arriva alla stima</summary><table style="margin-top:6px"><tbody>
- <tr><td>Incasso nell'anno</td><td class="n">${eur(F.inc)}</td></tr><tr><td>× coefficiente di redditività ${f.coeff}%</td><td class="n">${eur(F.lordo)}</td></tr>
- <tr><td>Contributi INPS stimati (${g})</td><td class="n">${eur(F.contrib)}</td></tr><tr><td>− contributi versati nel ${y} (deducibili)</td><td class="n">${eur(F.vI)}</td></tr>
- <tr><td>= reddito imponibile</td><td class="n">${eur(Math.max(0,F.lordo-F.vI))}</td></tr><tr><td>× imposta sostitutiva ${f.aliquota}%</td><td class="n"><b>${eur(F.imposta)}</b></td></tr></tbody></table>
- <p class="note">Le spese non riducono le tasse nel forfettario: conta solo il coefficiente. Parametri INPS 2026. Stima indicativa, da verificare con il commercialista.</p></details></div>
- <div class="card"><h2>Soglia ${eur0(sog)}</h2><div class="thr"><i style="width:${Math.min(100,F.inc/sog*100)}%"></i><span class="thm" style="left:${IVA/sog*100}%" title="Soglia IVA"></span></div>
+ <p class="note">Le spese non riducono le tasse nel forfettario: conta solo il coefficiente. Parametri INPS 2026. Stima indicativa, da verificare con il commercialista.</p></div>
+ <div class="kin"><h2>Soglia ${eur0(sog)}</h2><div class="thr"><i style="width:${Math.min(100,F.inc/sog*100)}%"></i><span class="thm" style="left:${IVA/sog*100}%" title="Soglia IVA"></span></div>
  <div style="position:relative;height:16px;font-size:11.5px;color:var(--mute)"><span style="position:absolute;left:${IVA/sog*100}%;transform:translateX(-50%);white-space:nowrap">IVA 85.000 €</span></div>
  <div class="row"><span>${pct(F.inc/sog)} usato</span><b>Restano ${eur0(Math.max(0,sog-F.inc))}</b></div>
  <p class="note">Al ritmo attuale (${eur0(F.inc/mon)} al mese) chiuderesti il ${y} a circa ${eur0(proj)}.${proj>IVA?` <b class="taxc">Attenzione: sopra 85.000 € devi applicare l'IVA ordinaria.</b>`:''}</p>
- <p class="note">Dal 2027: fino a 100.000 € resti forfettario per imposta e contributi. Tra 85.000 e 100.000 € però l'IVA diventa ordinaria. Oltre 115.000 € esci dal regime subito, nello stesso anno.</p></div></div>`;
- const cli=`<div class="grid g2" style="margin-top:14px"><div class="card"><h2>Clienti ${y}</h2>${cls.length?`<div class="rows">${cls.map(([id,v])=>`<div><div class="row"><b>${esc(cn(cat(id)))}</b><span>${eur(v)} · ${pct(v/F.inc)}</span></div><div class="bar" style="--c:var(--in)"><i style="width:${v/cls[0][1]*100}%"></i></div></div>`).join('')}</div>`:'<p class="mute">Nessun incasso di lavoro quest\'anno.</p>'}</div>
- <div class="card"><h2>Prima nota ${y}</h2><p class="mute">Tutti i movimenti di lavoro e fiscali dell'anno in formato CSV, da incollare in Excel o mandare al commercialista.</p><button class="btn" id="pn">Copia prima nota</button></div></div>`;
- return kp+fat+sca+accS+cli}
+ <p class="note">Dal 2027: fino a 100.000 € resti forfettario per imposta e contributi. Tra 85.000 e 100.000 € però l'IVA diventa ordinaria. Oltre 115.000 € esci dal regime subito, nello stesso anno.</p></div></div></div>`;
+ const cli=`<div class="card kgrp"><div class="kgh">Clienti e prima nota</div><div class="kg2b"><div class="kin"><h2>Clienti ${y}</h2>${cls.length?`<div class="rows" style="margin-top:10px">${cls.map(([id,v])=>`<div><div class="row"><b>${esc(cn(cat(id)))}</b><span>${eur(v)} · ${pct(v/F.inc)}</span></div><div class="bar" style="--c:var(--in)"><i style="width:${v/cls[0][1]*100}%"></i></div></div>`).join('')}</div>`:'<p class="mute">Nessun incasso di lavoro quest\'anno.</p>'}</div>
+ <div class="kin"><h2>Prima nota ${y}</h2><p class="mute">Tutti i movimenti di lavoro e fiscali dell'anno in formato CSV, da incollare in Excel o mandare al commercialista.</p><button class="btn" id="pn">Copia prima nota</button></div></div></div>`;
+ return `<div class="dash">${kp+fat+sca+accS+cli}</div>`}
 
 function pctPanel(){
  const f=S.settings.fisc,r=cRate(f),custom=f.contribPct!=null&&f.contribPct!=='';
@@ -766,7 +781,7 @@ function top(){
  let seg='';
  if(r==='dashboard'||r==='movimenti'){const mv=r==='movimenti',an=mv?UI.fp==='anno':UI.annual,mo=mv?UI.fp==='mese':!UI.annual;const pl=mv&&UI.fp==='sempre'?'Sempre':mv&&UI.fp==='date'?'Date scelte':an?UI.y:MESI[UI.m-1]+' '+UI.y;
  seg=`<div class="dctl"><div class="chips"><button class="chip ${mo?'on':''}" data-an0="0">Mese</button><button class="chip ${an?'on':''}" data-an0="1">Anno</button></div><div class="chips perc"><button class="chip on2" id="per">${pl}<span class="pchev">⌄</span></button></div></div>`;ctl=''}
- else if(r==='budget')ctl=msel+ysel;else if(r==='forfettario')ctl=ysel;
+ else if(r==='budget')ctl=msel+ysel;else if(r==='forfettario')ctl=`<div class="chips perc fy"><button class="chip on2" id="per">${UI.y}<span class="pchev">⌄</span></button></div>`;
  ctl=r==='forfettario'?ctl:seg+(ctl||nb?`<div class="tc">${ctl}${nb}</div>`:'');
  const sub=r==='impostazioni'||r==='dashboard'?'':r==='forfettario'?'Imposta, contributi, soglia e fatture':'';
  const eye=r==='dashboard'||r==='movimenti'?`<button class="eye" id="eye" aria-label="${PRIV?'Mostra':'Nascondi'} le cifre">${PRIV?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`:'';
