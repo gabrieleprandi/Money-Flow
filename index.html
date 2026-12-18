@@ -300,6 +300,41 @@ details.fbox[open]>.filt{animation:fin .3s cubic-bezier(.32,.72,0,1)}@keyframes 
 .kbig{min-height:40px;padding:8px 18px;font-size:15px}
 .fy .chip{min-width:96px;justify-content:center}
 @media(max-width:700px){.kg2b{grid-template-columns:1fr}.kin{padding:14px 12px}.top:has(.fy){grid-template-columns:1fr auto}.top .fy .chip{min-height:38px}}
+
+.kg3{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.kst{cursor:default}.kst:active{transform:none}
+/* liquid glass segmented control */
+.seg{gap:4px;padding:4px;border-radius:999px;background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:inset 0 1px 0 var(--gl),inset 0 0 0 1px var(--gb)}
+.seg button{background:transparent;border-radius:999px;min-height:40px;color:var(--mute);font-weight:600}
+.seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--c,var(--acc)) 30%,transparent),color-mix(in srgb,var(--c,var(--acc)) 18%,transparent));color:color-mix(in srgb,var(--c,var(--acc)) 70%,var(--ink));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--c,var(--acc)) 45%,transparent),0 4px 14px color-mix(in srgb,var(--c,var(--acc)) 25%,transparent)}
+@media(max-width:700px){.kg3{grid-template-columns:1fr 1fr}.kg3>.kt:last-child{grid-column:1/-1}}
+
+/* liquid glass switches (iOS 26) */
+label.sw .knob{width:62px;height:28px;background:color-mix(in srgb,var(--ink) 14%,transparent);box-shadow:inset 0 1px 2px #0000002e,inset 0 0 0 1px color-mix(in srgb,#fff 8%,transparent)}
+label.sw .knob::after{top:2px;left:2px;width:37px;height:24px;border-radius:999px;background:linear-gradient(180deg,#fff,#f1f3f8);box-shadow:0 2px 6px #00000038,inset 0 -1px 0 #00000012;transition:left .3s cubic-bezier(.32,.72,0,1),width .2s,transform .2s}
+label.sw input:checked+.knob{background:linear-gradient(180deg,color-mix(in srgb,var(--in) 92%,#fff),var(--in));box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 35%,transparent),0 3px 10px color-mix(in srgb,var(--in) 30%,transparent)}
+label.sw input:checked+.knob::after{left:23px}
+label.sw:active .knob::after{transform:scale(1.12,1.18);background:linear-gradient(180deg,#ffffffd9,#ffffffa6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+
+/* ---- polish: Liquid Glass, rounded buttons, alignment ---- */
+.btn{border-radius:999px}
+.rp button{border-radius:16px}
+.kgrp{--kp:10px;--ki:16px;padding:var(--kp)}
+.kgrp>.kgh{padding:4px var(--ki) 10px}
+.kgrp>.kgh.kgr{padding:2px 2px 10px var(--ki)!important}
+.kt{padding:16px var(--ki,16px) 14px}.kpan{padding:14px var(--ki,16px)}.kin{padding:16px var(--ki,16px)}
+.dash>.card:not(.kgrp){padding:18px calc(10px + 16px)}
+.stb{display:grid;gap:16px}.stb>.card{margin:0!important;padding:18px 26px}
+.tiles{gap:8px}
+.kgrp .tile{background:color-mix(in srgb,var(--ink) 5%,transparent);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border:1.5px solid transparent;border-radius:18px}
+.kgrp .tile.on{background:color-mix(in srgb,var(--acc) 14%,transparent);border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
+.catb{border-radius:18px}.pbox{border-radius:18px}
+.set label.sw{white-space:nowrap}
+@media(max-width:700px){
+.kgrp{--kp:8px;--ki:12px}
+.dash>.card:not(.kgrp){padding:16px 20px}
+.stb>.card{padding:16px 20px}
+.set tr{grid-template-columns:1fr}.set td{grid-column:1/-1}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.set td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -556,7 +591,7 @@ function txRows(list){
 function kGrid(cls,tiles,pan){const keys=tiles.map(t=>t[0]),ix=keys.indexOf(UI.dk),n=tiles.length,per=MOB.matches?2:n;
  const at=ix<0?-1:Math.min(n-1,Math.floor(ix/per)*per+per-1),pos=ix<0?'':`k-${MOB.matches?(ix%2?'r':'l'):'c'+(ix+1)}`;
  return `<div class="${cls}">${tiles.map((t,i)=>t[1]+(i===at&&pan?pan.replace('<div class="kpan">',`<div class="kpan ${pos}">`):'')).join('')}</div>`}
-function perPick(){let py=UI.y;const mv=UI.route==='movimenti';if(mv&&UI.fp!=='anno')UI.fp='mese';const ANN=UI.route==='forfettario'||(mv?UI.fp==='anno':UI.annual);const yrs=[];for(let y=CY+1;y>=CY-4;y--)yrs.push(y);
+function perPick(){let py=UI.y;const mv=UI.route==='movimenti';if(mv&&UI.fp!=='anno')UI.fp='mese';const ANN=UI.route==='forfettario'||(mv?UI.fp==='anno':UI.route==='budget'?!!UI.bann:UI.annual);const yrs=[];for(let y=CY+1;y>=CY-4;y--)yrs.push(y);
  const draw=()=>{open(`<h2>Scegli ${ANN?"l'anno":'il mese'}</h2><div class="pyr">${yrs.slice().reverse().map(y=>`<button type="button" class="chip ${y===py?'on':''}" data-py="${y}">${y}</button>`).join('')}</div>
  ${ANN?'':`<div class="pmg">${MESI.map((n,i)=>`<button type="button" class="chip ${py===UI.y&&i+1===UI.m?'on':''}" data-pm="${i+1}">${n}</button>`).join('')}</div>`}
  <div class="foot"><button type="button" class="btn" data-x>Annulla</button><button type="button" class="btn" id="p-now">Oggi</button></div>`);
@@ -625,18 +660,19 @@ function vDash0(){
  <div class="card kgrp kcat"><div class="kgh">Uscite per categoria</div>${catCards(L,P,'out',!ann)}</div>`}
 
 function vBudget(){
- const {y,m}=UI,L=sel(y,m);
+ const {y,m}=UI,ann=!!UI.bann,K=ann?12:1,L=ann?sel(y):sel(y,m);
  const cs=S.settings.categories.filter(c=>c.type==='out');
  const sp=id=>L.filter(t=>t.type==='out'&&t.cat===id&&t.paid).reduce((a,t)=>a+t.amount,0);
- const tb=cs.reduce((a,c)=>a+(+c.budget||0),0),ts=cs.filter(c=>c.budget).reduce((a,c)=>a+sp(c.id),0);
+ const tb=K*cs.reduce((a,c)=>a+(+c.budget||0),0),ts=cs.filter(c=>c.budget).reduce((a,c)=>a+sp(c.id),0);
  const inc=tot(L,1).i;
- return `<div class="grid g4">${kpi('Budget mensile','--acc',eur(tb),'Somma dei limiti per categoria')}${kpi('Speso nelle categorie con budget','--out',eur(ts),`${tb?pct(ts/tb):'—'} del budget`)}${kpi('Rimane','--in',eur(tb-ts),`a ${MESI[m-1]}`)}</div>
- <div class="card" style="margin-top:16px"><h2>Limite al mese per categoria</h2><p class="mute">Il budget è sempre mensile. Lascia 0 per le categorie senza limite.</p>
- ${MOB.matches?`<div class="blh"><span>Categoria e speso</span><span>Limite €</span></div><div class="bl">${cs.map(c=>{const s=sp(c.id),b=+c.budget||0;return `<div class="bi"><span class="ic">${esc(c.emoji||c.name[0])}</span><div><div class="row"><b>${esc(c.name)}</b><span class="${b&&s>b?'neg':''}">${eur0(s)}${b?` <small class="mute">di ${eur0(b)}</small>`:''}</span></div>${b?`<div class="bar" style="--c:${s>b?'var(--out)':'var(--in)'}"><i style="width:${Math.min(100,s/b*100)}%"></i></div>`:'<small class="mute">Nessun limite</small>'}</div><input class="bin" type="text" inputmode="decimal" id="bud-${esc(c.id)}" data-bud="${esc(c.id)}" value="${b||''}" placeholder="—" aria-label="Limite ${esc(c.name)}"></div>`}).join('')}</div></div>`:`
+ const T=(lab,c,v,sub,cls)=>`<div class="kt kst" style="--c:var(${c})"><span class="lab">${lab}</span><span class="big ${cls||''}">${v}</span><span class="mute">${sub}</span></div>`;
+ return `<div class="dash"><div class="card kgrp"><div class="kg3">${T(ann?'Budget annuale':'Budget mensile','--acc',eur(tb),ann?'Limiti mensili × 12':'Somma dei limiti per categoria')}${T('Speso','--out',eur(ts),`${tb?pct(ts/tb):'—'} del budget`)}${T('Rimane','--in',eur(tb-ts),ann?`nel ${y}`:`a ${MESI[m-1].toLowerCase()}`,tb-ts<0?'neg':'')}</div></div>
+ <div class="card kgrp"><div class="kgh">Limite al mese per categoria</div><div class="kin"><p class="mute" style="margin-top:0">Il limite si scrive sempre al mese${ann?': in vista Anno lo confronto con la spesa di tutto l\'anno (× 12)':''}. Lascia vuoto per le categorie senza limite.</p>
+ ${MOB.matches?`<div class="blh"><span>Categoria e speso</span><span>Limite €</span></div><div class="bl">${cs.map(c=>{const s=sp(c.id),b0=+c.budget||0,b=b0*K;return `<div class="bi"><span class="ic">${esc(c.emoji||c.name[0])}</span><div><div class="row"><b>${esc(c.name)}</b><span class="${b&&s>b?'neg':''}">${eur0(s)}${b?` <small class="mute">di ${eur0(b)}</small>`:''}</span></div>${b?`<div class="bar" style="--c:${s>b?'var(--out)':'var(--in)'}"><i style="width:${Math.min(100,s/b*100)}%"></i></div>`:'<small class="mute">Nessun limite</small>'}</div><input class="bin" type="text" inputmode="decimal" id="bud-${esc(c.id)}" data-bud="${esc(c.id)}" value="${b0||''}" placeholder="—" aria-label="Limite ${esc(c.name)}"></div>`}).join('')}</div></div>`:`
  <div class="scroll"><table class="stack"><thead><tr><th>Categoria</th><th class="n">Limite al mese</th><th>Andamento</th><th class="n">Speso</th></tr></thead><tbody>
- ${cs.map(c=>{const s=sp(c.id),b=+c.budget||0;return `<tr><td><b>${esc(cn(c))}</b></td><td class="n"><input type="text" inputmode="decimal" id="bud-${esc(c.id)}" data-bud="${esc(c.id)}" value="${b||0}" style="width:110px;text-align:right"></td>
+ ${cs.map(c=>{const s=sp(c.id),b0=+c.budget||0,b=b0*K;return `<tr><td><b>${esc(cn(c))}</b></td><td class="n"><input type="text" inputmode="decimal" id="bud-${esc(c.id)}" data-bud="${esc(c.id)}" value="${b0||0}" style="width:110px;text-align:right"></td>
  <td style="min-width:140px">${b?`<div class="bar" style="--c:${s>b?'var(--out)':'var(--in)'}"><i style="width:${Math.min(100,s/b*100)}%"></i></div>`:'<span class="mute">Nessun limite</span>'}</td><td class="n ${b&&s>b?'neg':''}">${eur(s)}${b&&s>b?` <span class="tag">+${eur0(s-b)}</span>`:''}</td></tr>`}).join('')}
- </tbody></table></div></div>`}`}
+ </tbody></table></div></div></div></div>`}`}
 
 function vForf(){
  const y=UI.y,f=S.settings.fisc,F=fisco(y),D=deadlines(y),sog=+f.soglia||100000,IVA=85000,EXIT=115000;
@@ -723,8 +759,8 @@ function vSet(){
  <label>Anno di apertura partita IVA<input type="text" inputmode="numeric" pattern="[0-9]*" data-fs="inizio" id="fs-inizio" value="${f.inizio}"></label>
  <label>Soglia ricavi (€)<input type="text" inputmode="decimal" data-fs="soglia" id="fs-soglia" value="${f.soglia}"></label></div>
  <p class="note">L'anno di apertura serve per le scadenze: nel primo anno non si pagano acconti. La soglia dal 2027 è 100.000 € (per l'IVA resta 85.000 €).</p></div>`;
- return `<div class="tiles">${tiles.map(([k,n,d,ic])=>`<button class="tile ${t===k?'on':''}" data-st="${k}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${ic}"/></svg><b>${n}</b><span>${esc(d)}</span></button>`).join('')}</div>
- ${body?`<div id="stb" style="margin-top:16px;scroll-margin-top:12px">${body}</div>`:'<p class="empty">Scegli cosa vuoi impostare.</p>'}`}
+ return `<div class="dash"><div class="card kgrp"><div class="tiles">${tiles.map(([k,n,d,ic])=>`<button class="tile ${t===k?'on':''}" data-st="${k}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="${ic}"/></svg><b>${n}</b><span>${esc(d)}</span></button>`).join('')}</div></div>
+ ${body?`<div id="stb" class="stb" style="scroll-margin-top:12px">${body}</div>`:'<p class="empty">Scegli cosa vuoi impostare.</p>'}</div>`}
 
 const PF=[['Anagrafica',[['nome','Nome'],['cognome','Cognome'],['cf','Codice fiscale'],['nascita','Data e luogo di nascita'],['indirizzo','Indirizzo di residenza']]],
  ['Partita IVA',[['piva','Partita IVA'],['apertura','Data di apertura'],['sede','Domicilio fiscale / sede'],['regime','Regime fiscale','Forfettario (RF19)'],['sdi','Codice destinatario SDI'],['pec','PEC']]],
@@ -779,12 +815,12 @@ function top(){
  let ctl='';
  const nb=r==='dashboard'||r==='movimenti'||r==='budget'?'<button class="btn pri" id="new">+ Nuovo<span class="lg"> movimento</span></button>':'';
  let seg='';
- if(r==='dashboard'||r==='movimenti'){const mv=r==='movimenti',an=mv?UI.fp==='anno':UI.annual,mo=mv?UI.fp==='mese':!UI.annual;const pl=mv&&UI.fp==='sempre'?'Sempre':mv&&UI.fp==='date'?'Date scelte':an?UI.y:MESI[UI.m-1]+' '+UI.y;
+ if(r==='dashboard'||r==='movimenti'||r==='budget'){const mv=r==='movimenti',an=mv?UI.fp==='anno':r==='budget'?!!UI.bann:UI.annual,mo=mv?UI.fp==='mese':!an;const pl=mv&&UI.fp==='sempre'?'Sempre':mv&&UI.fp==='date'?'Date scelte':an?UI.y:MESI[UI.m-1]+' '+UI.y;
  seg=`<div class="dctl"><div class="chips"><button class="chip ${mo?'on':''}" data-an0="0">Mese</button><button class="chip ${an?'on':''}" data-an0="1">Anno</button></div><div class="chips perc"><button class="chip on2" id="per">${pl}<span class="pchev">⌄</span></button></div></div>`;ctl=''}
- else if(r==='budget')ctl=msel+ysel;else if(r==='forfettario')ctl=`<div class="chips perc fy"><button class="chip on2" id="per">${UI.y}<span class="pchev">⌄</span></button></div>`;
+ else if(r==='forfettario')ctl=`<div class="chips perc fy"><button class="chip on2" id="per">${UI.y}<span class="pchev">⌄</span></button></div>`;
  ctl=r==='forfettario'?ctl:seg+(ctl||nb?`<div class="tc">${ctl}${nb}</div>`:'');
  const sub=r==='impostazioni'||r==='dashboard'?'':r==='forfettario'?'Imposta, contributi, soglia e fatture':'';
- const eye=r==='dashboard'||r==='movimenti'?`<button class="eye" id="eye" aria-label="${PRIV?'Mostra':'Nascondi'} le cifre">${PRIV?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`:'';
+ const eye=r==='dashboard'||r==='movimenti'||r==='budget'?`<button class="eye" id="eye" aria-label="${PRIV?'Mostra':'Nascondi'} le cifre">${PRIV?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`:'';
  $('#top').innerHTML=`<h1>${TITLES[r]}${sub?`<span class="sub">${sub}</span>`:''}</h1>${eye}${ctl}`;
 }
 function render(){
@@ -936,7 +972,7 @@ document.addEventListener('click',async e=>{
  if(d.dk){UI.dk=UI.dk===d.dk?'':d.dk;render();if(UI.dk)setTimeout(()=>{const p=document.querySelector('.kpan');if(p&&MOB.matches)p.scrollIntoView({behavior:'smooth',block:'nearest'})},50);return}
  if(b.id==='per')return perPick();
  if(b.id==='eye'){PRIV=!PRIV;try{localStorage.setItem('moneyflow.priv',PRIV?'1':'0')}catch(x){}document.documentElement.classList.toggle('priv',PRIV);return render()}
- if(d.an0!==undefined){if(UI.route==='movimenti')UI.fp=d.an0==='1'?'anno':'mese';else UI.annual=d.an0==='1';snap();return render()}
+ if(d.an0!==undefined){if(UI.route==='movimenti')UI.fp=d.an0==='1'?'anno':'mese';else if(UI.route==='budget')UI.bann=d.an0==='1';else UI.annual=d.an0==='1';snap();return render()}
  if(d.f){UI[d.f]=d.v;if(d.v==='date'&&!UI.fd1){UI.fd1=pre(UI.y,UI.m)+'-01';UI.fd2=TODAY}return render()}
  if(b.id==='freset'){Object.assign(UI,{ft:'all',fs:'all',fp:'mese',fc:'',q:'',fd1:'',fd2:''});return render()}
  if(d.tx)return txSheet(S.tx.find(x=>x.id===d.tx));
