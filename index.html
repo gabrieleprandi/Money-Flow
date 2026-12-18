@@ -289,6 +289,9 @@ details.fbox[open]>.filt{animation:fin .3s cubic-bezier(.32,.72,0,1)}@keyframes 
 .dash{display:grid;gap:16px}.dash>*{margin:0!important}
 .dash>.card:not(.kgrp){padding:16px 18px}
 @media(max-width:700px){.dash{gap:14px}.dash>.card:not(.kgrp){padding:14px 16px}}
+
+.kgr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 10px 8px!important}
+.priv .mtot{position:relative;display:inline-block;color:transparent!important}.priv .mtot::after{content:'*****';position:absolute;right:0;top:.22em;color:var(--tc);letter-spacing:.06em}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.set td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -324,6 +327,8 @@ const p2=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const MOB=matchMedia('(max-width:700px)'),RM=matchMedia('(prefers-reduced-motion:reduce)'),EZ='cubic-bezier(.32,.72,0,1)';let OT=0;
 const NOW=new Date(), TODAY=iso(NOW), CY=NOW.getFullYear(), CM=NOW.getMonth()+1;
+const insK=t=>{const m=/^sb0*(\d+)$/.exec(t.id||'');return m?'0'+String(1e7-+m[1]).padStart(8,'0'):'1'+(t.id||'')};
+const byNew=(a,b)=>a.date!==b.date?(a.date<b.date?1:-1):(insK(a)<insK(b)?1:insK(a)>insK(b)?-1:0);
 const gid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const MESI=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 const MS=MESI.map(m=>m.slice(0,3));
@@ -540,11 +545,11 @@ function txRows(list){
  <td class="imp ${t.type==='in'?'pos':t.type==='out'?'neg':''}"><b>${t.type==='in'?'+':t.type==='out'?'−':''}${eur(t.amount)}</b>${gn?`<div class="utn"><span class="tag">senza fattura · già netto</span></div>`:''}${biz?`<div class="utn"><span class="tag ut">netto ${eur(U.u)}</span><span class="chev">${op?'⌃':'⌄'}</span></div>`:''}</td>
  <td class="n"><div class="acts"><button class="btn sm" data-edit="${esc(t.id)}">Modifica</button><button class="btn sm danger" data-del="${esc(t.id)}">Elimina</button></div></td></tr>${op?`<tr class="uxd"><td colspan="5"></td><td colspan="2">${utBox(t,U)}</td></tr>`:''}`}).join('')}</tbody></table></div>`}
 
-function perPick(){let py=UI.y;const yrs=[];for(let y=CY+1;y>=CY-4;y--)yrs.push(y);
- const draw=()=>{open(`<h2>Scegli ${UI.annual?"l'anno":'il mese'}</h2><div class="pyr">${yrs.slice().reverse().map(y=>`<button type="button" class="chip ${y===py?'on':''}" data-py="${y}">${y}</button>`).join('')}</div>
- ${UI.annual?'':`<div class="pmg">${MESI.map((n,i)=>`<button type="button" class="chip ${py===UI.y&&i+1===UI.m?'on':''}" data-pm="${i+1}">${n}</button>`).join('')}</div>`}
+function perPick(){let py=UI.y;const mv=UI.route==='movimenti';if(mv&&UI.fp!=='anno')UI.fp='mese';const ANN=mv?UI.fp==='anno':UI.annual;const yrs=[];for(let y=CY+1;y>=CY-4;y--)yrs.push(y);
+ const draw=()=>{open(`<h2>Scegli ${ANN?"l'anno":'il mese'}</h2><div class="pyr">${yrs.slice().reverse().map(y=>`<button type="button" class="chip ${y===py?'on':''}" data-py="${y}">${y}</button>`).join('')}</div>
+ ${ANN?'':`<div class="pmg">${MESI.map((n,i)=>`<button type="button" class="chip ${py===UI.y&&i+1===UI.m?'on':''}" data-pm="${i+1}">${n}</button>`).join('')}</div>`}
  <div class="foot"><button type="button" class="btn" data-x>Annulla</button><button type="button" class="btn" id="p-now">Oggi</button></div>`);
- $('#dlg').querySelectorAll('[data-py]').forEach(b=>b.onclick=()=>{py=+b.dataset.py;if(UI.annual){UI.y=py;close();render()}else draw()});
+ $('#dlg').querySelectorAll('[data-py]').forEach(b=>b.onclick=()=>{py=+b.dataset.py;if(ANN){UI.y=py;close();render()}else draw()});
  $('#dlg').querySelectorAll('[data-pm]').forEach(b=>b.onclick=()=>{UI.y=py;UI.m=+b.dataset.pm;close();render()});
  $('#p-now').onclick=()=>{UI.y=CY;UI.m=CM;close();render()}};draw()}
 function vMovimenti(){
@@ -556,21 +561,20 @@ function vMovimenti(){
  if(UI.fs!=='all')L=L.filter(t=>UI.fs==='paid'?t.paid:!t.paid);
  if(UI.fc)L=L.filter(t=>t.cat===UI.fc);
  const q=UI.q.trim().toLowerCase();if(q)L=L.filter(t=>(t.desc+' '+cat(t.cat).name+' '+accN(t.acc)).toLowerCase().includes(q));
- L.sort((a,b)=>a.date<b.date?1:-1);
+ L.sort(byNew);
  const t=tot(L);
  const chip=(k,v,l)=>`<button class="chip ${UI[k]===v?'on':''}" data-f="${k}" data-v="${v}">${l}</button>`;
  const cs=S.settings.categories,og=(ty,l)=>`<optgroup label="${l}">${cs.filter(c=>c.type===ty).map(c=>`<option value="${esc(c.id)}" ${UI.fc===c.id?'selected':''}>${esc(cn(c))}</option>`).join('')}</optgroup>`;
  const any=UI.ft!=='all'||UI.fs!=='all'||UI.fp!=='mese'||UI.fc||UI.q;
- return `<div class="sec" style="margin-top:0"><h2>Saldi per conto</h2><button class="btn sm" id="giro">+ Giroconto</button></div>
- <div class="accs">${S.settings.accounts.map(a=>`<div class="acc"><div class="mute">${esc(a.name)}</div><div class="big ${bal[a.id]<0?'neg':''}">${eur(bal[a.id])}</div></div>`).join('')}</div>
- <div class="card" style="margin-top:16px"><div class="sec" style="margin-top:0"><h2>Movimenti</h2><input id="q" placeholder="Cerca" value="${esc(UI.q)}" style="max-width:220px"></div>
+ return `<div class="dash"><div class="card kgrp kacc"><div class="kgh kgr"><span>Saldi per conto</span><button class="btn sm" id="giro">+ Giroconto</button></div><div class="accs">${S.settings.accounts.map(a=>`<div class="acc"><div class="mute">${esc(a.name)}</div><div class="big ${bal[a.id]<0?'neg':''}">${eur(bal[a.id])}</div></div>`).join('')}</div></div>
+ <div class="card"><div class="sec" style="margin-top:0"><h2>Movimenti</h2><input id="q" placeholder="Cerca" value="${esc(UI.q)}" style="max-width:220px"></div>
  ${MOB.matches?`<details class="fbox" ${UI.fopen?'open':''}><summary>Filtri${any?' · attivi':''} <span class="chev">⌄</span></summary>`:''}<div class="filt"><div class="frow"><div class="fg"><span class="fl">Tipo</span><div class="chips">${chip('ft','all','Tutti')}${chip('ft','in','Entrate')}${chip('ft','out','Uscite')}${chip('ft','tr','Giroconti')}</div></div>
  <div class="fg"><span class="fl">Categoria</span><select id="fc" aria-label="Categoria"><option value="">Tutte le categorie</option>${og('in','Entrate')}${og('out','Uscite')}</select>${any?'<button class="btn sm" id="freset">Azzera filtri</button>':''}</div></div>
  <div class="frow"><div class="fg"><span class="fl">Periodo</span><div class="chips">${chip('fp','mese',MESI[UI.m-1]+' '+UI.y)}${chip('fp','anno','Anno '+UI.y)}${chip('fp','sempre','Sempre')}${chip('fp','date','Scegli le date')}</div>
  ${UI.fp==='date'?`<label class="ck" style="gap:6px">Dal<input type="date" id="fd1" value="${esc(UI.fd1||'')}"></label><label class="ck" style="gap:6px">al<input type="date" id="fd2" value="${esc(UI.fd2||'')}"></label>`:''}</div>
  <div class="fg"><span class="fl">Stato</span><div class="chips">${chip('fs','all','Tutti gli stati')}${chip('fs','paid','Pagati')}${chip('fs','prog','Programmati')}</div></div></div></div>${MOB.matches?'</details>':''}
- <div class="row" style="margin:14px 0 4px"><span class="mute">Totale dei movimenti mostrati</span><b class="${t.i-t.o<0?'neg':'pos'}">${eur(t.i-t.o)}</b></div>
- ${txRows(L)}</div>`}
+ <div class="row" style="margin:14px 0 4px"><span class="mute">Totale dei movimenti mostrati</span><b class="mtot ${t.i-t.o<0?'neg':'pos'}">${eur(t.i-t.o)}</b></div>
+ ${txRows(L)}</div></div>`}
 
 function dkTile(k,lab,c,val,sub,cls){return `<button class="kt ${UI.dk===k?'on':''}" data-dk="${k}" style="--c:var(${c})"><span class="lab">${lab}</span><span class="big ${cls||''}">${val}</span><span class="mute">${sub}</span><span class="chev">${UI.dk===k?'⌃':'⌄'}</span></button>`}
 function pendL(type){const e=addM(`${CY}-${p2(CM)}-01`,1);return S.tx.filter(t=>!t.paid&&t.type===type&&(!t.sid||t.date<e)).sort((a,b)=>a.date<b.date?-1:1)}
@@ -585,7 +589,7 @@ function vDash0(){
  const budget=S.settings.categories.filter(c=>c.type==='out'&&c.budget).reduce((a,c)=>a+ +c.budget,0);
  const spBud=sel(y,m).filter(x=>x.type==='out'&&x.paid&&cat(x.cat).budget).reduce((a,x)=>a+x.amount,0);
  const pin=pendL('in'),pout=pendL('out'),sum=l=>l.reduce((a,x)=>a+x.amount,0);
- const paidOf=ty=>L.filter(x=>x.type===ty&&x.paid).sort((a,b)=>a.date<b.date?1:-1);
+ const paidOf=ty=>L.filter(x=>x.type===ty&&x.paid).sort(byNew);
  const row=(l,v,c)=>`<div class="row"><span>${l}</span><b ${c?`class="${c}"`:''}>${v}</b></div>`;
  let pan='';const dk=UI.dk;
  if(dk==='in'){const l=paidOf('in');pan=`<div class="kpan"><div class="row kph"><b>Entrate di ${plab}</b><span class="mute">${l.length} movimenti</span></div>${txRows(l)}</div>`}
@@ -760,11 +764,12 @@ function top(){
  let ctl='';
  const nb=r==='dashboard'||r==='movimenti'||r==='budget'?'<button class="btn pri" id="new">+ Nuovo<span class="lg"> movimento</span></button>':'';
  let seg='';
- if(r==='dashboard'){seg=`<div class="dctl"><div class="chips"><button class="chip ${!UI.annual?'on':''}" data-an0="0">Mese</button><button class="chip ${UI.annual?'on':''}" data-an0="1">Anno</button></div><div class="chips perc"><button class="chip on2" id="per">${UI.annual?UI.y:MESI[UI.m-1]+' '+UI.y}<span class="pchev">⌄</span></button></div></div>`;ctl=''}
- else if(r==='movimenti'||r==='budget')ctl=msel+ysel;else if(r==='forfettario')ctl=ysel;
+ if(r==='dashboard'||r==='movimenti'){const mv=r==='movimenti',an=mv?UI.fp==='anno':UI.annual,mo=mv?UI.fp==='mese':!UI.annual;const pl=mv&&UI.fp==='sempre'?'Sempre':mv&&UI.fp==='date'?'Date scelte':an?UI.y:MESI[UI.m-1]+' '+UI.y;
+ seg=`<div class="dctl"><div class="chips"><button class="chip ${mo?'on':''}" data-an0="0">Mese</button><button class="chip ${an?'on':''}" data-an0="1">Anno</button></div><div class="chips perc"><button class="chip on2" id="per">${pl}<span class="pchev">⌄</span></button></div></div>`;ctl=''}
+ else if(r==='budget')ctl=msel+ysel;else if(r==='forfettario')ctl=ysel;
  ctl=r==='forfettario'?ctl:seg+(ctl||nb?`<div class="tc">${ctl}${nb}</div>`:'');
  const sub=r==='impostazioni'||r==='dashboard'?'':r==='forfettario'?'Imposta, contributi, soglia e fatture':'';
- const eye=r==='dashboard'?`<button class="eye" id="eye" aria-label="${PRIV?'Mostra':'Nascondi'} le cifre">${PRIV?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`:'';
+ const eye=r==='dashboard'||r==='movimenti'?`<button class="eye" id="eye" aria-label="${PRIV?'Mostra':'Nascondi'} le cifre">${PRIV?'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>':'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'}</button>`:'';
  $('#top').innerHTML=`<h1>${TITLES[r]}${sub?`<span class="sub">${sub}</span>`:''}</h1>${eye}${ctl}`;
 }
 function render(){
@@ -916,7 +921,7 @@ document.addEventListener('click',async e=>{
  if(d.dk){UI.dk=UI.dk===d.dk?'':d.dk;render();if(UI.dk)setTimeout(()=>{const p=document.querySelector('.kpan');if(p&&MOB.matches)p.scrollIntoView({behavior:'smooth',block:'nearest'})},50);return}
  if(b.id==='per')return perPick();
  if(b.id==='eye'){PRIV=!PRIV;try{localStorage.setItem('moneyflow.priv',PRIV?'1':'0')}catch(x){}document.documentElement.classList.toggle('priv',PRIV);return render()}
- if(d.an0!==undefined){UI.annual=d.an0==='1';snap();return render()}
+ if(d.an0!==undefined){if(UI.route==='movimenti')UI.fp=d.an0==='1'?'anno':'mese';else UI.annual=d.an0==='1';snap();return render()}
  if(d.f){UI[d.f]=d.v;if(d.v==='date'&&!UI.fd1){UI.fd1=pre(UI.y,UI.m)+'-01';UI.fd2=TODAY}return render()}
  if(b.id==='freset'){Object.assign(UI,{ft:'all',fs:'all',fp:'mese',fc:'',q:'',fd1:'',fd2:''});return render()}
  if(d.tx)return txSheet(S.tx.find(x=>x.id===d.tx));
